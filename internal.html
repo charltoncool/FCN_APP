@@ -179,7 +179,7 @@ const D=s=>new Date(2000+ +s.slice(0,2),+s.slice(2,4)-1,+s.slice(4,6));
 const mk0=([c,tr,r,e,ps,us,ko,meta])=>({c,tr:D(tr),r,e,ko:ko?D(ko):null,nt:(meta&&meta.n)||'',uf:(meta&&meta.u)||10000,ps:ps.split(';').map(x=>{const a=x.split(',');return{s:D(a[0]),e:D(a[1]),p:D(a[2]),k:+a[3]}}),u:us.split(',').map(x=>{const a=x.split(':');return{k:a[0],i:+a[1],s:a[2]?+a[2]:0}})});
 const mk=a=>{const o=mk0(a);o.fi=Math.max(0,o.ps.findIndex(x=>x.k>0));return o};
 let mem=null;const ld=()=>{try{return JSON.parse(localStorage.getItem('fcnc'))}catch(e){return mem}};
-let S=Object.assign({fav:[],amt:{},ko:{},px:{},pxd:'',url:'',ex:[],hs:{},pv:{},sr:{},grp:[],hide:[],cg:'all',agree:'',seen:'',sort:'asc',ord:[],br:'',unl:[]},ld()||{}),PR,TK,ALL,lv='',STALE=null,tab='home',flt='all',q='';
+let S=Object.assign({fav:[],amt:{},ko:{},px:{},pxd:'',url:'',ex:[],hs:{},pv:{},sr:{},grp:[],hide:[],cg:'all',agree:'',seen:'',sort:'asc',ord:[],br:'',unl:[],sp:{}},ld()||{}),PR,TK,ALL,lv='',STALE=null,tab='home',flt='all',q='';
 const build=()=>{ALL=RAW.map(mk);PR=ALL.filter(p=>!S.hide.includes(p.c));TK=new Set(PR.flatMap(p=>p.u.map(u=>u.k)))};build();if((S.url||'').includes('/gviz/')||(/2PACX-1vQRzurcUctoiLZy/.test(S.url||'')&&(S.url||'').includes('gid=')))S.url='';
 const save=()=>{mem=S;try{localStorage.setItem('fcnc',JSON.stringify(S))}catch(e){}};
 if(S.cg==='0')S.cg='all';
@@ -294,7 +294,7 @@ function hideP(c){if(!confirm('從這支手機的商品庫移除 '+c+'？之後�
 function unhide(c){S.hide=S.hide.filter(x=>x!==c);save();build();render()}
 function hideRest(){const kp=new Set(GRP().flatMap(g=>g.id==='0'?S.fav:Object.keys(g.m))),V=libSrc(''),L=V.filter(p=>!kp.has(p.c));if(!V.some(p=>kp.has(p.c))){alert('請先點 ★ 把你要看的合約加入「我的合約」，再隱藏其餘有效合約。');return}if(!L.length){alert('沒有可隱藏的商品。');return}if(!confirm('將從商品庫隱藏 '+L.length+' 檔尚未加入「我的合約」的有效合約（不會影響已加入的合約，之後可在「已隱藏」還原）。\n之後新增的合約會自動出現在商品庫，不會被隱藏。'))return;L.forEach(p=>{if(!S.hide.includes(p.c))S.hide.push(p.c)});save();build();render()}
 function imp(){try{const n=(v,t)=>v>t?v/100:v,dd=s=>s.slice(2,4)+s.slice(5,7)+s.slice(8,10);[].concat(JSON.parse($('#js').value)).forEach(o=>{const P=o.periods,u0=o.underlyings[0];S.ex=S.ex.filter(r=>r[0]!==o.code);S.ex.push([o.code,dd(o.tradeDate),n(P[0].couponRate,.5),+((u0.eki!=null?u0.eki:(u0.strike||0))/u0.initialPrice).toFixed(3),P.map((x,i)=>[dd(x.obsStart||(i?o.issueDate||o.tradeDate:x.obsEnd)),dd(x.obsEnd),dd(x.payDate),x.koLevel==null||x.koObsType===null?0:n(x.koLevel,3)].join()).join(';'),o.underlyings.map(u=>u.code.replace(/\..*/,'')+':'+u.initialPrice+(u.strike?':'+u.strike:'')).join(),o.koDate?dd(o.koDate):''])});save();build();$('#js').value='';render();$('#im').textContent='匯入完成'}catch(e){$('#im').textContent='匯入失敗：JSON 格式有誤'}}
-const VER='2026.12.11N';
+const VER='2026.12.14N';
 function setT(){const n=[...TK].filter(k=>S.px[k]).length;return `${pwOn()&&!admOk()?`<h2>管理員</h2><div class="card" style="margin-top:0"><button class="btn g2" style="margin:0" onclick="admUnlock()">管理員解鎖</button></div>`:''}<h2>股價</h2><div class="card" style="margin-top:0"><div class="tk">股價與歷史收盤由內建資料來源自動更新（美股收盤日資料）。</div><div class="tk" style="margin-top:6px;line-height:1.7">FCN 的 KO、KI、最終評價，一律以美股「一般盤」收盤價為準（9:30–16:00 ET，台灣時間冬令 22:30～隔日 05:00、夏令 21:30～隔日 04:00），不含盤前盤後，也不含 2026/12/6 起新增的夜間時段。休市時間，App 顯示的股價採用最近一個交易日的一般盤收盤價。</div><div style="margin-top:6px">已有股價 ${n}/${TK.size} 檔 ・ ${S.pxd?'最後更新 '+ltm(S.pxd):'尚未載入'}</div></div><button class="btn" onclick="pull()">立即更新股價</button><div id="msg" class="note"></div>
  <details style="margin-top:10px"><summary class="tk" style="cursor:pointer">進階：手動貼上股價（網路無法讀取時的備援）</summary><textarea id="pt" rows="4" style="margin-top:8px" placeholder="每行一檔：代號 股價（例 NVDA 228.5）"></textarea><button class="btn g2" onclick="{const t=$('#pt').value;parseH(t);apx(parsePx(t))}">套用貼上內容</button></details>
  <h2>備份與換機</h2><div class="note" style="margin-top:0">追蹤清單、投資金額、客戶群組、分公司選擇只存在這支手機。換手機前請先產生備份碼，在新手機貼回即可。<b>備份碼含投資金額與群組名稱，請只傳給自己（例如 LINE 的我的筆記），不要貼到群組。</b></div>
@@ -390,6 +390,7 @@ function cpns(p){const v=kd(p),kc=typeof v==='string'?koCalc(p,v):null;
  if(!kc)return p.ps.map((x,n)=>({d:x.p,r:p.r,n}));
  return p.ps.slice(0,kc.i+1).map((x,n)=>{const f=n===kc.i;return{d:f?kc.pay:x.p,r:f?p.r*kc.r:p.r,n}})}
 function hold(p){const v=kd(p),kc=typeof v==='string'?koCalc(p,v):null;return{a:p.ps[0].s,b:kc?kc.pay:p.ps[p.ps.length-1].p}}
+function rgRange2(L){const r=rgRange(L);if(S.rg.stk&&S.rg.m==='all'&&!mixed()){let b=+r[1];L.forEach(p=>{const d=stk(p,amtOf(S.cg,p.c));if(d){d.B.forEach(x=>{if(x.d&&+x.d>b)b=+x.d});if(d.unreal&&+T0()>b)b=+T0()}});r[1]=new Date(b)}return r}
 function rgRange(L){const m=S.rg.m,t=T0(),y=t.getFullYear(),A=L.length?new Date(Math.min(...L.map(p=>+hold(p).a))):t,B=L.length?new Date(Math.max(...L.map(p=>+hold(p).b))):t;
  if(m==='custom')return[pdt(S.rg.a||dk(A)),pdt(S.rg.b||dk(B))];
  if(m==='paid')return[A,t];
@@ -400,21 +401,25 @@ function rgRange(L){const m=S.rg.m,t=T0(),y=t.getFullYear(),A=L.length?new Date(
 function rgCalc(p,a,b){const t=T0(),L=cpns(p).filter(x=>x.d>=a&&x.d<=b),sum=f=>L.filter(f).reduce((s,x)=>s+x.r,0),paid=sum(x=>x.d<=t),plan=sum(x=>x.d>t),h=hold(p),s=Math.max(+a,+h.a),e=Math.min(+b,+h.b),days=e>=s?Math.round((e-s)/864e5)+1:0;return{paid,plan,rate:paid+plan,days}}
 function rgSet(m){S.rg.m=m;save();openR()}
 function rgDate(){S.rg.m='custom';S.rg.a=$('#ra').value;S.rg.b=$('#rb').value;save();openR()}
+function rgStk(){S.rg.stk=!S.rg.stk;save();openR()}
 function rgTog(c){const o=S.rg.off,i=o.indexOf(c);i<0?o.push(c):o.splice(i,1);save();openR()}
 function rgAmt(c,v){if(mixed())return;v=+v||0;const g=S.cg==='all'?'0':S.cg;if(g==='0')S.amt[c]=v;else gOf(g).m[c]=v;save();render();openR()}
 function openR(){S.rg=S.rg||{m:'all',off:[]};S.rg.off=S.rg.off||[];
- if(mixed()){$('#sb').innerHTML=`<div class="row"><div class="code" style="font-size:18px">區間報酬統計</div><button class="star" onclick="closeS()">✕</button></div><div class="note" style="margin-top:2px">為避免不同客戶的本金混在一起，請先選擇要統計的客戶群組：</div>${GRP().map(g=>`<button class="btn g2" onclick="setCg('${g.id}');openR()">${esc(g.n)}（${PR.filter(p=>inG(g.id,p.c)).length} 張）</button>`).join('')}<button class="btn" onclick="closeS()">關閉</button>`;$('#sheet').classList.add('on');return}const L=mine(),on=p=>!S.rg.off.includes(p.c),sel=L.filter(on),[a,b]=rgRange(sel.length?sel:L),sc=$('#sheet').classList.contains('on')?$('#sb').scrollTop:0,t=T0();
+ if(mixed()){$('#sb').innerHTML=`<div class="row"><div class="code" style="font-size:18px">區間報酬統計</div><button class="star" onclick="closeS()">✕</button></div><div class="note" style="margin-top:2px">為避免不同客戶的本金混在一起，請先選擇要統計的客戶群組：</div>${GRP().map(g=>`<button class="btn g2" onclick="setCg('${g.id}');openR()">${esc(g.n)}（${PR.filter(p=>inG(g.id,p.c)).length} 張）</button>`).join('')}<button class="btn" onclick="closeS()">關閉</button>`;$('#sheet').classList.add('on');return}const L=mine(),on=p=>!S.rg.off.includes(p.c),sel=L.filter(on),[a,b]=rgRange2(sel.length?sel:L),sc=$('#sheet').classList.contains('on')?$('#sb').scrollTop:0,t=T0();
  const M=[['all','全部期間'],['paid','已領至今'],['month','本月'],['q3','近3個月'],['ytd','今年']];
- let T={a:0,inc:0,paid:0,plan:0,cap:0};
- const R=L.map(p=>{const r=rgCalc(p,a,b),a0=amtOf(S.cg,p.c),ann=r.days?r.rate/r.days*365:null;if(on(p)&&a0&&r.days>0){T.a+=a0;T.inc+=a0*r.rate;T.paid+=a0*r.paid;T.plan+=a0*r.plan;T.cap+=a0*r.days}
-  const out=on(p)&&a0&&!(r.days>0);return `<tr style="${on(p)&&!out?'':'opacity:.45'}"><td><input class="chk" type="checkbox" ${on(p)?'checked':''} onchange="rgTog('${p.c}')">${p.c.replace('FCN','')}<small>${out?'區間外，不計入':PH[info(p).ph][0]}</small></td><td><input type="number" inputmode="numeric" value="${a0||''}" placeholder="本金" ${mixed()?'disabled':''} onchange="rgAmt('${p.c}',this.value)"></td><td>${a0?'$'+fm(Math.round(a0*r.rate)):'-'}<small>${a0&&r.rate?'已領 $'+fm(Math.round(a0*r.paid)):''}</small></td><td>${r.rate?(r.rate*100).toFixed(2)+'%':'-'}<small>${ann?'年化 '+(ann*100).toFixed(1)+'%':''}</small></td></tr>`}).join('');
- const rate=T.a?T.inc/T.a:0,ann=T.cap?T.inc/T.cap*365:0;
+ let T={a:0,inc:0,paid:0,plan:0,cap:0,real:0,unr:0},SK=!!S.rg.stk;
+ const R=L.map(p=>{const r=rgCalc(p,a,b),a0=amtOf(S.cg,p.c);let sk=null,days=r.days;if(SK&&a0&&r.days>0){const d=stk(p,a0);if(d){const rl=d.B.filter(x=>!x.d||(x.d>=a&&x.d<=b)).reduce((t,x)=>t+x.pl,0);sk={rl,un:d.unreal,t:rl+d.unreal,none:!d.B.length&&!d.cp};const h=hold(p),s0=Math.max(+a,+h.a);let e1=Math.min(+b,+h.b);d.B.forEach(x=>{if(x.d&&x.d>=a&&x.d<=b&&+x.d>e1)e1=+x.d});if(d.unreal&&Math.min(+b,+T0())>e1)e1=Math.min(+b,+T0());days=e1>=s0?Math.round((e1-s0)/864e5)+1:0}}
+  const rt=r.rate+(sk&&a0?sk.t/a0:0),ann=days?rt/days*365:null;if(on(p)&&a0&&r.days>0){T.a+=a0;T.inc+=a0*r.rate+(sk?sk.t:0);T.paid+=a0*r.paid;T.plan+=a0*r.plan;T.cap+=a0*days;if(sk){T.real+=sk.rl;T.unr+=sk.un}}
+  const out=on(p)&&a0&&!(r.days>0);return `<tr style="${on(p)&&!out?'':'opacity:.45'}"><td><input class="chk" type="checkbox" ${on(p)?'checked':''} onchange="rgTog('${p.c}')">${p.c.replace('FCN','')}<small>${out?'區間外，不計入':PH[info(p).ph][0]}</small></td><td><input type="number" inputmode="numeric" value="${a0||''}" placeholder="本金" ${mixed()?'disabled':''} onchange="rgAmt('${p.c}',this.value)"></td><td>${a0?'$'+fm(Math.round(a0*r.rate)):'-'}<small>${a0&&r.rate?'已領 $'+fm(Math.round(a0*r.paid)):''}</small></td>${SK?`<td>${sk?(sk.t>=0?'+':'-')+'$'+fm(Math.abs(Math.round(sk.t))):'-'}<small>${sk?(sk.none?'尚無賣出價':(sk.un?'含未實現':'已實現')):''}</small></td>`:''}<td>${rt?(rt*100).toFixed(2)+'%':'-'}<small>${ann?'年化 '+(ann*100).toFixed(1)+'%':''}</small></td></tr>`}).join('');
+ const rate=T.a?T.inc/T.a:0,ann=T.cap?T.inc/T.cap*365:0,sgn=x=>(x>=0?'+':'-')+'$'+fm(Math.abs(Math.round(x)));
  $('#sb').innerHTML=`<div class="row"><div class="code" style="font-size:18px">區間報酬統計</div><button class="star" onclick="closeS()">✕</button></div>
  <div class="note" style="margin-top:2px">${S.cg==='all'?'統計對象：我的合約':'統計對象：'+esc(scopeName())}<br>統計區間 ${fd(a)} ～ ${fd(b)}（美國日期）。勾選要計入的合約、填入本金即可試算。</div>
  <div class="seg" style="margin-top:8px">${M.map(m=>`<button class="${S.rg.m===m[0]?'on':''}" onclick="rgSet('${m[0]}')">${m[1]}</button>`).join('')}</div>
  <div class="fm"><div><label class="lb">起</label><input type="date" id="ra" value="${dk(a)}" onchange="rgDate()"></div><div><label class="lb">迄</label><input type="date" id="rb" value="${dk(b)}" onchange="rgDate()"></div></div>
- ${L.length?`<div class="kpi"><div class="big2"><small>區間報酬率（配息 ÷ 本金）</small><b style="font-size:26px">${T.a?(rate*100).toFixed(2)+'%':'—'}</b>${T.a?`<span style="margin-left:10px;font-size:13px">年化 ${(ann*100).toFixed(1)}%</span>`:''}</div><div><small>計入本金</small><b>${T.a?'$'+fm(Math.round(T.a)):'—'}</b></div><div><small>區間配息合計</small><b>${T.a?'$'+fm(Math.round(T.inc)):'—'}</b></div><div><small>其中已領</small><b>${T.a?'$'+fm(Math.round(T.paid)):'—'}</b></div><div><small>其中預計</small><b>${T.a?'$'+fm(Math.round(T.plan)):'—'}</b></div></div>
- <table class="rt"><tr><th>合約</th><th>本金 USD</th><th>配息</th><th>報酬率</th></tr>${R}</table>`:'<div class="note">還沒有選定合約：請到「商品庫」點 ★ 把合約加入「我的合約」。</div>'}
+ <label style="display:flex;align-items:center;gap:8px;margin:10px 0 2px;font-size:14px"><input class="chk" type="checkbox" ${SK?'checked':''} onchange="rgStk()">含賣股損益（只計已確定接股的合約）</label>
+ ${L.length?`<div class="kpi"><div class="big2"><small>區間報酬率（${SK?'配息＋股票損益':'配息'} ÷ 本金）</small><b style="font-size:26px">${T.a?(rate*100).toFixed(2)+'%':'—'}</b>${T.a?`<span style="margin-left:10px;font-size:13px">年化 ${(ann*100).toFixed(1)}%</span>`:''}</div><div><small>計入本金</small><b>${T.a?'$'+fm(Math.round(T.a)):'—'}</b></div><div><small>${SK?'配息＋股票損益':'區間配息合計'}</small><b>${T.a?(SK?sgn(T.inc):'$'+fm(Math.round(T.inc))):'—'}</b></div><div><small>其中已領</small><b>${T.a?'$'+fm(Math.round(T.paid)):'—'}</b></div><div><small>其中預計</small><b>${T.a?'$'+fm(Math.round(T.plan)):'—'}</b></div>${SK?`<div><small>股票損益・已實現</small><b>${T.a?sgn(T.real):'—'}</b></div><div><small>股票損益・未實現</small><b>${T.a?sgn(T.unr):'—'}</b></div>`:''}</div>
+ <table class="rt"><tr><th>合約</th><th>本金 USD</th><th>配息</th>${SK?'<th>股票損益</th>':''}<th>報酬率</th></tr>${R}</table>`:'<div class="note">還沒有選定合約：請到「商品庫」點 ★ 把合約加入「我的合約」。</div>'}
+ <div class="note">${SK?'股票損益：已確定接股的合約，每批賣出損益＝股數 ×（賣出價 − 接股成本），接股成本＝（本金 − 畸零股現金）÷ 接股股數；賣出日落在統計區間內才計入（沒填日期視為區間內）。尚未賣出的股數以最新股價估算，標示為「未實現」。有賣出日期的合約，年化的持有天數算到最後賣出日（未賣出者算到今天）。':''}</div>
  <div class="note">計算方式：各期配息（月配息率 × 本金）依「給付日」落在統計區間內者加總；「已領」為給付日已到，「預計」為尚未到給付日（假設持有至到期，已 KO 的合約只算到 KO 當期，不足月依持有營業日比例）。年化＝報酬率 ÷ 區間內持有天數 × 365。未填本金的合約只列報酬率，不計入合計；持有期間完全不在統計區間內的合約（標示「區間外」），本金也不計入「計入本金」。不含本金損益、KI 損失、匯率、手續費與稅，數字為自行試算，一切以上手交割為準。</div>
  <button class="btn" onclick="closeS()">關閉</button>`;$('#sheet').classList.add('on');$('#sb').scrollTop=sc}
 
@@ -473,6 +478,23 @@ function asgCalc(p,u,P,xf){const K=kp(p,u),uf=p.uf,units=Math.floor(P/uf+1e-9),p
 function setSr(c,v){S.sr[c]=+v||0;save();openS(c)}
 function setSr(c,v){S.sr[c]=+v||0;save();openA()}
 const ASIM={};
+const spKey=c=>(S.cg==='all'?'0':S.cg)+'|'+c;
+const spGet=c=>{const a=(S.sp||{})[spKey(c)]||[];return [0,1,2].map(j=>Object.assign({x:'',d:'',n:''},a[j]))};
+function spSet(c,j,f,v){S.sp=S.sp||{};const k=spKey(c),a=S.sp[k]=S.sp[k]||[{},{},{}];a[j]=a[j]||{};a[j][f]=f==='d'?v:(v===''?'':+v);save();openA()}
+function stk(p,P){const st=settle(p,info(p));if(!st||st.st!=='assign'||!(P>0))return null;const u=p.u[st.j],g=asgCalc(p,u,P,fpx(p,u));if(!g.N)return null;const cost=(g.Pu-g.R)/g.N,rows=spGet(p.c).filter(r=>+r.x>0);let fixed=0;const blank=rows.filter(r=>!(+r.n>0)).length;rows.forEach(r=>{if(+r.n>0)fixed+=+r.n});const rem=Math.max(0,g.N-fixed),per=blank?Math.floor(rem/blank):0;let bi=0;
+ const B=rows.map(r=>{const n=+r.n>0?+r.n:(++bi===blank?rem-per*(blank-1):per);return{x:+r.x,d:r.d?new Date(r.d+'T00:00:00'):null,n,pl:n*(+r.x-cost)}});
+ const sold=B.reduce((t,b)=>t+b.n,0),left=Math.max(0,g.N-sold),cp=S.px[u.k]||0;
+ return{u,g,cost,B,sold,left,over:sold>g.N,cp,unreal:cp&&left?left*(cp-cost):0,real:B.reduce((t,b)=>t+b.pl,0),last:B.reduce((m,b)=>b.d&&(!m||b.d>m)?b.d:m,null)}}
+function spBox(p,P){if(mixed())return '<div class="note">要記錄實際賣出，請先選擇客戶群組（賣出價依客戶群組分開記錄）。</div>';const d=stk(p,P);if(!d)return '';const rs=spGet(p.c),sg=x=>(x>=0?'+':'-')+'$'+fm(Math.abs(Math.round(x))),cl=x=>x>=0?'var(--red)':'#15803D';
+ const inp=(j,f,ty,ph,w)=>`<input type="${ty}" ${ty==='number'?'inputmode="decimal" step="any"':''} value="${rs[j][f]}" placeholder="${ph}" style="width:100%;min-width:0;padding:4px 6px;font-size:13px" onchange="spSet('${p.c}',${j},'${f}',this.value)">`;
+ return `<div class="note" style="margin:10px 0 4px"><b>實際賣出紀錄</b>（已確定接股 ${d.u.k}，共 ${fm(d.g.N)} 股）<br>最多分三次賣出。分批賣出請填各批的均價與日期；股數可不填，沒填的批次會把剩餘股數平均分配。</div>
+ <div style="display:grid;grid-template-columns:1fr 1.5fr .9fr;gap:6px;font-size:12px;color:#8B8F98"><span>賣出價</span><span>賣出日期</span><span>股數（選填）</span></div>
+ ${[0,1,2].map(j=>`<div style="display:grid;grid-template-columns:1fr 1.5fr .9fr;gap:6px;margin:4px 0">${inp(j,'x','number','第'+(j+1)+'批')}${inp(j,'d','date','')}${inp(j,'n','number','')}</div>`).join('')}
+ ${d.B.length?`<div class="row"><span class="tk">已賣出 ${fm(d.sold)} 股・已實現損益（不含配息）</span><b style="color:${cl(d.real)}">${sg(d.real)}</b></div>`:''}
+ ${d.left>0&&d.cp?`<div class="row"><span class="tk">未賣出 ${fm(d.left)} 股・未實現（現價 $${fm(d.cp)}）</span><b style="color:${cl(d.unreal)}">${sg(d.unreal)}</b></div>`:''}
+ ${d.B.length||d.cp?`<div class="row"><span class="tk">含全期配息 $${fm(Math.round(d.g.C))} 後的總損益</span><b style="color:${cl(d.real+d.unreal+d.g.C)}">${sg(d.real+d.unreal+d.g.C)}</b></div>`:''}
+ ${d.over?'<div class="err">各批股數合計超過接股股數，請檢查。</div>':''}`}
+
 function asSim(c,j,v){const p=PR.find(x=>x.c===c),P=asP(c),g=asgCalc(p,p.u[j],P,xfOf(p,p.u[j])),e=$('#as'+j),x=+v,pl=g.N*x+g.R+g.C-g.Pu;e.textContent=x>0&&g.N?'損益 '+(pl>=0?'+':'-')+'$'+fm(Math.abs(pl)):'—';if(x>0&&g.N)ASIM[c+':'+j]={x,pl};else delete ASIM[c+':'+j]}
 function asg(p,i,P){if(i.ph==='out')return '<div class="note" style="margin-top:0">這張合約已 KO 出場，不會接股。</div>';
  if(!p.u.every(u=>kp(p,u)>0))return `<div class="note" style="margin-top:0">這張合約還沒有履約價資料，請填入履約價（期初價的 %，版單上的轉換價），才能試算接股：</div><input type="number" inputmode="decimal" step="any" placeholder="履約價 %（例 77）" value="${S.sr[p.c]||''}" onchange="setSr('${p.c}',this.value)">`;
@@ -488,7 +510,7 @@ ${st&&(st.st==='pending'||st.st==='ko?')?sbox(p,i):''}
  <div class="row"><span class="tk">履約價</span><b>$${fm(g.K)}</b></div><div class="row"><span class="tk">每單位接股（無條件捨去）</span><b>${fm(g.per)} 股</b></div><div class="row"><span class="tk">合計接股股數</span><b>${fm(g.N)} 股</b></div><div class="row"><span class="tk">畸零股折算現金（${fin?'依最終評價日收盤價 $'+fm(x):cp?'暫以現價估':'暫以履約價估'}）</span><b>$${fm(g.R)}</b></div><div class="row"><span class="tk">累計配息現金（全期）</span><b>$${fm(g.C)}</b></div>
  <div class="row"><span class="tk">含息損益兩平價</span><b style="color:var(--red)">$${fm(g.BE)}</b></div>
  ${cp?`<div class="row"><span class="tk">現價 $${fm(cp)}</span><span class="tk">${g.BE>cp?`尚需上漲 <b>${(Math.abs(g.BE/cp-1)*100).toFixed(1)}%</b> 回本`:`現價高於兩平價，尚有 <b>${(Math.abs(g.BE/cp-1)*100).toFixed(1)}%</b> 緩衝`}</span></div>`:''}
- <div class="row"><span class="tk">假設賣出價</span><span><input type="number" inputmode="decimal" step="any" style="width:90px;padding:4px 6px;font-size:13px" placeholder="${cp?fm(cp):''}" oninput="asSim('${p.c}',${j},this.value)"> <b id="as${j}">—</b></span></div>${chartFor(p,u,(i.cur||p.ps[p.fi]).k,i,{key:p.c+':'+j,title:'接股試算（若接到 '+u.k+'）',sub:units+' 單位・本金 $'+fm(Pu)+'・每單位面額 '+fm(p.uf),rows:[['履約價','$'+fm(g.K)],['每單位接股（無條件捨去）',fm(g.per)+' 股'],['合計接股股數',fm(g.N)+' 股'],['畸零股折算現金（'+(fin?'最終評價日收盤':cp?'暫以現價估':'暫以履約價估')+'）','$'+fm(g.R)],['累計配息現金（全期）','$'+fm(g.C)],['含息損益兩平價','$'+fm(g.BE)]].concat(cp?[[g.BE>cp?'現價 $'+fm(cp)+'・尚需上漲':'現價 $'+fm(cp)+'・高於兩平價',(Math.abs(g.BE/cp-1)*100).toFixed(1)+'%']]:[])})}</div>`}).join('')+
+ <div class="row"><span class="tk">假設賣出價</span><span><input type="number" inputmode="decimal" step="any" style="width:90px;padding:4px 6px;font-size:13px" placeholder="${cp?fm(cp):''}" oninput="asSim('${p.c}',${j},this.value)"> <b id="as${j}">—</b></span></div>${st&&st.st==='assign'?spBox(p,P):''}${chartFor(p,u,(i.cur||p.ps[p.fi]).k,i,{key:p.c+':'+j,title:'接股試算（若接到 '+u.k+'）',sub:units+' 單位・本金 $'+fm(Pu)+'・每單位面額 '+fm(p.uf),rows:[['履約價','$'+fm(g.K)],['每單位接股（無條件捨去）',fm(g.per)+' 股'],['合計接股股數',fm(g.N)+' 股'],['畸零股折算現金（'+(fin?'最終評價日收盤':cp?'暫以現價估':'暫以履約價估')+'）','$'+fm(g.R)],['累計配息現金（全期）','$'+fm(g.C)],['含息損益兩平價','$'+fm(g.BE)]].concat(cp?[[g.BE>cp?'現價 $'+fm(cp)+'・尚需上漲':'現價 $'+fm(cp)+'・高於兩平價',(Math.abs(g.BE/cp-1)*100).toFixed(1)+'%']]:[])})}</div>`}).join('')+
  `<div class="note">股數算法：依版單，以「每單位面額 ÷ 履約價」各單位分別無條件捨去；不足 1 股的部分，依最終評價日收盤價折算現金（最終評價日已過且取得收盤價時，就用該日收盤價；否則暫以現價估算）。含息損益兩平價＝（本金 − 累計配息 − 畸零股現金）÷ 接股股數。未計手續費、匯率與稅；實際以發行機構及上手交割為準。<b>此算法請以各張版單的「最終實物贖回權益」條款為準。</b></div>`}
 /* ---------- 客戶群組 ---------- */
 function setCg(g){S.cg=g;save();render()}
@@ -505,6 +527,7 @@ function openP(keep){if(S.cg==='all'){return}const sc=keep?$('#sb').scrollTop:0;
 
 /* ---------- 更新公告 ---------- */
 const CHANGELOG=[
+ {v:'2026.12.14N',d:'2026/12/14',t:['接股試算：已確定接股的合約，新增「實際賣出紀錄」，最多可分三批填入賣出價、賣出日期與股數（股數可不填，會平均分配），並顯示已實現、未實現損益與含配息總損益；賣出紀錄依客戶群組分開保存，也會包含在備份碼內','區間報酬統計：新增「含賣股損益」開關（預設關閉，只看配息）。打開後，已確定接股的合約會把賣股損益一併計入報酬率與年化，已賣出的算已實現、未賣出的以最新股價算未實現','已確定接股的合約，在「接股試算」裡會持續保留在我的合約清單，方便補登賣出價']},
  {v:'2026.12.11N',d:'2026/12/11',c:1,t:['新增 1 檔合約：FCN11512S002（高雄二部）']},
  {v:'2026.12.09N',d:'2026/12/09',c:1,t:['新增 1 檔合約：FCN11512S001（高雄一部、楠梓）']},
  {v:'2026.12.07N',d:'2026/12/07',c:1,t:['新增 1 檔已結束合約（已 KO 出場）供區間報酬試算：FCN11508S030（岡山、鳳山，KO 日 2026/10/2）']},
@@ -547,20 +570,20 @@ function copyText(s,m){const done=()=>alert(m||'已複製，請貼到 LINE 傳�
 function rpt(c){copyText(`【FCN羅盤 數據回報】\n版本：${VER}\n合約：${c||'（未指定）'}\n股價更新：${S.pxd?ltm(S.pxd):'未載入'}\n畫面上看到的數字：\n我認為正確的數字與依據：\n（請附上畫面截圖）`)}
 
 /* ---------- 設定檔備份／換機 ---------- */
-const bkData=()=>({v:1,fav:S.fav,amt:S.amt,ko:S.ko,ex:S.ex,hide:S.hide,grp:S.grp,sr:S.sr,cg:S.cg,sort:S.sort,ord:S.ord,br:S.br});
+const bkData=()=>({v:1,fav:S.fav,amt:S.amt,ko:S.ko,ex:S.ex,hide:S.hide,grp:S.grp,sr:S.sr,sp:S.sp,cg:S.cg,sort:S.sort,ord:S.ord,br:S.br});
 const bkCode=()=>'FCNC1.'+btoa(unescape(encodeURIComponent(JSON.stringify(bkData()))));
 function bkShow(){$('#bko').value=bkCode();$('#bkw').style.display='block'}
 function bkCopy(){copyText(bkCode(),'備份碼已複製。請貼到 LINE（例如傳給自己的聊天室）保存，換手機後貼回「匯入備份碼」即可。')}
 function bkShare(){const c=bkCode();if(navigator.share)navigator.share({text:c}).catch(()=>{});else bkCopy()}
 function bkImp(mode){const m=t=>{const e=$('#bkm');if(e)e.textContent=t};try{const s=($('#bki').value||'').trim();if(!s.startsWith('FCNC1.'))throw 0;const d=JSON.parse(decodeURIComponent(escape(atob(s.slice(6)))));if(!d||d.v!==1||!Array.isArray(d.fav)||typeof d.amt!=='object'||!Array.isArray(d.ex)||!Array.isArray(d.grp))throw 0;
- if(mode==='over'){if(!confirm('用備份碼「覆蓋」這支手機目前的追蹤清單、投資金額、群組與分公司選擇？'))return;S.fav=d.fav;S.amt=d.amt||{};S.ko=d.ko||{};S.ex=d.ex;S.hide=d.hide||[];S.grp=d.grp;S.sr=d.sr||{};S.cg=d.cg||'all';S.sort=d.sort||'asc';S.ord=d.ord||[];if(d.br&&BR[d.br])S.br=d.br}
- else{S.fav=[...new Set(S.fav.concat(d.fav))];Object.assign(S.amt,d.amt||{});Object.assign(S.ko,d.ko||{});d.ex.forEach(r=>{S.ex=S.ex.filter(x=>x[0]!==r[0]);S.ex.push(r)});S.hide=[...new Set(S.hide.concat(d.hide||[]))];Object.assign(S.sr,d.sr||{});if(d.ord&&d.ord.length&&!S.ord.length){S.sort=d.sort||'asc';S.ord=d.ord}d.grp.forEach(g=>{const o=gOf(g.id);if(o)Object.assign(o.m,g.m);else S.grp.push(g)})}
+ if(mode==='over'){if(!confirm('用備份碼「覆蓋」這支手機目前的追蹤清單、投資金額、群組與分公司選擇？'))return;S.fav=d.fav;S.amt=d.amt||{};S.ko=d.ko||{};S.ex=d.ex;S.hide=d.hide||[];S.grp=d.grp;S.sr=d.sr||{};S.sp=d.sp||{};S.cg=d.cg||'all';S.sort=d.sort||'asc';S.ord=d.ord||[];if(d.br&&BR[d.br])S.br=d.br}
+ else{S.fav=[...new Set(S.fav.concat(d.fav))];Object.assign(S.amt,d.amt||{});Object.assign(S.ko,d.ko||{});d.ex.forEach(r=>{S.ex=S.ex.filter(x=>x[0]!==r[0]);S.ex.push(r)});S.hide=[...new Set(S.hide.concat(d.hide||[]))];Object.assign(S.sr,d.sr||{});S.sp=Object.assign(S.sp||{},d.sp||{});if(d.ord&&d.ord.length&&!S.ord.length){S.sort=d.sort||'asc';S.ord=d.ord}d.grp.forEach(g=>{const o=gOf(g.id);if(o)Object.assign(o.m,g.m);else S.grp.push(g)})}
  save();build();render();$('#bki').value='';m('匯入完成：'+S.fav.length+' 張未分組合約、'+S.grp.length+' 個群組、')}catch(e){m('備份碼格式不正確，請確認完整貼上（以 FCNC1. 開頭）')}}
 
 /* ---------- 接股試算（獨立工具）---------- */
 let AS={c:'',P:''};
 const asP=c=>+AS.P||(mixed()?0:amtOf(S.cg,c))||(PR.find(x=>x.c===c)||{uf:10000}).uf;
-const asOk=p=>{const i=info(p);if(i.ph==='out')return false;if(i.ph==='wait'||i.ph==='watch')return true;const z=settle(p,i),L=p.ps[p.ps.length-1];if(z&&z.st!=='assign'&&z.st!=='pending')return false;return (T0()-L.p)/864e5<=10};
+const asOk=p=>{const i=info(p);if(i.ph==='out')return false;if(i.ph==='wait'||i.ph==='watch')return true;const z=settle(p,i),L=p.ps[p.ps.length-1];if(z&&z.st!=='assign'&&z.st!=='pending')return false;if(z&&z.st==='assign'&&(mine('all').includes(p)||(S.cg!=='all'&&mine(S.cg).includes(p))))return true;return (T0()-L.p)/864e5<=10};
 function openA(c){if(c!==undefined&&typeof c==='string'){AS.c=c;AS.P=''}const inGrp=S.cg!=='all',L=srt((inGrp?mine(S.cg):mine('all')).filter(asOk)),rest=inGrp?[]:srt(PR.filter(p=>!mine('all').includes(p)&&(typeof inBr!=='function'||inBr(p.c))&&asOk(p))),p=PR.find(x=>x.c===AS.c),i=p&&info(p),opt=x=>`<option value="${x.c}" ${x.c===AS.c?'selected':''}>${x.c}　${x.u.map(u=>u.k).join('・')}</option>`;if(p&&!L.includes(p)&&!rest.includes(p))L.unshift(p);
  $('#sb').innerHTML=`<div class="row"><div class="code" style="font-size:18px">接股試算</div><button class="star" onclick="closeS()">✕</button></div><div class="note" style="margin-top:2px">選一張合約、輸入本金，試算「若到期接到股票」的股數、現金與含息損益兩平價。進行中的合約尚未最終比價，這裡是情境試算，不代表一定會接股。</div>
  <label class="lb">選擇合約</label><select id="asc" onchange="AS.c=this.value;AS.P='';openA()" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff"><option value="">請選擇…</option>${L.length?`<optgroup label="${inGrp?'群組：'+esc(scopeName()):'我的合約'}">${L.map(opt).join('')}</optgroup>`:''}${rest.length?`<optgroup label="商品庫">${rest.map(opt).join('')}</optgroup>`:''}</select><div class="note" style="margin:6px 0 0">已 KO 出場的合約不列入；到期會接股的合約，保留到到期後 10 天。${inGrp?'目前選了群組，只列出這個群組的合約。':''}</div>${!L.length&&!rest.length?'<div class="note">目前沒有可試算的合約。</div>':''}
