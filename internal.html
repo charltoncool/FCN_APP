@@ -294,7 +294,7 @@ function hideP(c){if(!confirm('從這支手機的商品庫移除 '+c+'？之後�
 function unhide(c){S.hide=S.hide.filter(x=>x!==c);save();build();render()}
 function hideRest(){const kp=new Set(GRP().flatMap(g=>g.id==='0'?S.fav:Object.keys(g.m))),V=libSrc(''),L=V.filter(p=>!kp.has(p.c));if(!V.some(p=>kp.has(p.c))){alert('請先點 ★ 把你要看的合約加入「我的合約」，再隱藏其餘有效合約。');return}if(!L.length){alert('沒有可隱藏的商品。');return}if(!confirm('將從商品庫隱藏 '+L.length+' 檔尚未加入「我的合約」的有效合約（不會影響已加入的合約，之後可在「已隱藏」還原）。\n之後新增的合約會自動出現在商品庫，不會被隱藏。'))return;L.forEach(p=>{if(!S.hide.includes(p.c))S.hide.push(p.c)});save();build();render()}
 function imp(){try{const n=(v,t)=>v>t?v/100:v,dd=s=>s.slice(2,4)+s.slice(5,7)+s.slice(8,10);[].concat(JSON.parse($('#js').value)).forEach(o=>{const P=o.periods,u0=o.underlyings[0];S.ex=S.ex.filter(r=>r[0]!==o.code);S.ex.push([o.code,dd(o.tradeDate),n(P[0].couponRate,.5),+((u0.eki!=null?u0.eki:(u0.strike||0))/u0.initialPrice).toFixed(3),P.map((x,i)=>[dd(x.obsStart||(i?o.issueDate||o.tradeDate:x.obsEnd)),dd(x.obsEnd),dd(x.payDate),x.koLevel==null||x.koObsType===null?0:n(x.koLevel,3)].join()).join(';'),o.underlyings.map(u=>u.code.replace(/\..*/,'')+':'+u.initialPrice+(u.strike?':'+u.strike:'')).join(),o.koDate?dd(o.koDate):''])});save();build();$('#js').value='';render();$('#im').textContent='匯入完成'}catch(e){$('#im').textContent='匯入失敗：JSON 格式有誤'}}
-const VER='2026.12.14N';
+const VER='2026.12.28N';
 function setT(){const n=[...TK].filter(k=>S.px[k]).length;return `${pwOn()&&!admOk()?`<h2>管理員</h2><div class="card" style="margin-top:0"><button class="btn g2" style="margin:0" onclick="admUnlock()">管理員解鎖</button></div>`:''}<h2>股價</h2><div class="card" style="margin-top:0"><div class="tk">股價與歷史收盤由內建資料來源自動更新（美股收盤日資料）。</div><div class="tk" style="margin-top:6px;line-height:1.7">FCN 的 KO、KI、最終評價，一律以美股「一般盤」收盤價為準（9:30–16:00 ET，台灣時間冬令 22:30～隔日 05:00、夏令 21:30～隔日 04:00），不含盤前盤後，也不含 2026/12/6 起新增的夜間時段。休市時間，App 顯示的股價採用最近一個交易日的一般盤收盤價。</div><div style="margin-top:6px">已有股價 ${n}/${TK.size} 檔 ・ ${S.pxd?'最後更新 '+ltm(S.pxd):'尚未載入'}</div></div><button class="btn" onclick="pull()">立即更新股價</button><div id="msg" class="note"></div>
  <details style="margin-top:10px"><summary class="tk" style="cursor:pointer">進階：手動貼上股價（網路無法讀取時的備援）</summary><textarea id="pt" rows="4" style="margin-top:8px" placeholder="每行一檔：代號 股價（例 NVDA 228.5）"></textarea><button class="btn g2" onclick="{const t=$('#pt').value;parseH(t);apx(parsePx(t))}">套用貼上內容</button></details>
  <h2>備份與換機</h2><div class="note" style="margin-top:0">追蹤清單、投資金額、客戶群組、分公司選擇只存在這支手機。換手機前請先產生備份碼，在新手機貼回即可。<b>備份碼含投資金額與群組名稱，請只傳給自己（例如 LINE 的我的筆記），不要貼到群組。</b></div>
@@ -302,7 +302,7 @@ function setT(){const n=[...TK].filter(k=>S.px[k]).length;return `${pwOn()&&!adm
  <textarea id="bki" rows="3" placeholder="在這裡貼上備份碼（以 FCNC1. 開頭）" style="margin-top:8px;font-size:11px"></textarea><div class="fm"><button class="btn g2" onclick="bkImp('merge')">合併匯入</button><button class="btn g2" onclick="bkImp('over')">覆蓋匯入</button></div><div id="bkm" class="note"></div>
  <h2>條款與回報</h2><button class="btn g2" onclick="openL()">更新紀錄</button><button class="btn g2" onclick="openT()">使用說明與免責聲明</button><button class="btn g2" onclick="rpt('')">回報數據問題</button>
  <h2>使用說明</h2><div class="note">追蹤清單、投資金額、分公司選擇只存在這支手機，不會上傳。本工具為內部參考，非官方對帳文件；股價為延遲／收盤參考價，KO、KI 判定與接股結果一律以發行機構計算代理人及上手交割為準。iPhone：Safari 分享→加入主畫面即可像 App 使用。</div>
- <h2>關於</h2><div class="note">FCN 羅盤 NAVIGATOR · 南區<br>設計：王崇禮 FC<br>© 2026 王崇禮 版權所有<br>版本 ${VER}</div>`}
+ <h2>關於</h2><div class="note">FCN 羅盤 NAVIGATOR · 南區<br>設計：王崇禮 FC<br>© 2026 王崇禮 版權所有<br><span onclick="vTap()">版本 ${VER}</span></div>`}
 function parsePx(t){const o={};t.split(/\r?\n/).forEach(l=>{const c=l.split(/,|\t| /).map(x=>x.replace(/"/g,'').trim());for(let i=0;i<c.length;i++){const k=c[i].replace(/^.*:/,'').replace(/\.US$/i,'').toUpperCase();if(TK.has(k)){const n=c.slice(i+1).map(x=>parseFloat(x.replace(/[$,]/g,''))).find(x=>x>0);if(n){o[k]=n;break}}}});return o}
 const nyNow=(now=new Date())=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(now).reduce((a,x)=>(a[x.type]=x.value,a),{});return{d:`${p.year}-${p.month}-${p.day}`,m:(+p.hour)*60+(+p.minute)}};
 const isTD=ds=>{const[y,m,d]=ds.split('-').map(Number);return bdy(new Date(y,m-1,d))},prevTD=ds=>{const[y,m,d]=ds.split('-').map(Number);let t=new Date(y,m-1,d);do{t=new Date(t.getFullYear(),t.getMonth(),t.getDate()-1)}while(!bdy(t));return dk(t)};
@@ -527,6 +527,7 @@ function openP(keep){if(S.cg==='all'){return}const sc=keep?$('#sb').scrollTop:0;
 
 /* ---------- 更新公告 ---------- */
 const CHANGELOG=[
+ {v:'2026.12.28N',d:'2026/12/28',t:['新增匿名使用統計：App 開啟時只記錄隨機裝置代碼、版本與時間，用來了解使用情形，不含姓名、帳號、合約、金額或客戶資料（詳見「使用說明與免責聲明」第 5 點）']},
  {v:'2026.12.14N',d:'2026/12/14',t:['接股試算：已確定接股的合約，新增「實際賣出紀錄」，最多可分三批填入賣出價、賣出日期與股數（股數可不填，會平均分配），並顯示已實現、未實現損益與含配息總損益；賣出紀錄依客戶群組分開保存，也會包含在備份碼內','區間報酬統計：新增「含賣股損益」開關（預設關閉，只看配息）。打開後，已確定接股的合約會把賣股損益一併計入報酬率與年化，已賣出的算已實現、未賣出的以最新股價算未實現','已確定接股的合約，在「接股試算」裡會持續保留在我的合約清單，方便補登賣出價']},
  {v:'2026.12.11N',d:'2026/12/11',c:1,t:['新增 1 檔合約：FCN11512S002（高雄二部）']},
  {v:'2026.12.09N',d:'2026/12/09',c:1,t:['新增 1 檔合約：FCN11512S001（高雄一部、楠梓）']},
@@ -560,11 +561,32 @@ function openL(){$('#sb').innerHTML=`<div class="row"><div class="code" style="f
 
 /* ---------- 使用條款與回報 ---------- */
 const TV='2026-10-23';
-const TERMS=['<b>性質</b>：「FCN 羅盤」是業務同仁自行參考使用的輔助工具，不是公司正式系統、不是對帳單，也不是投資建議或報酬保證。','<b>資料來源與限制</b>：股價與歷史收盤取自公開行情資料，可能有延遲、缺漏或誤差；商品條款由人工依版單建檔，雖已盡力核對，仍可能有輸入或解讀上的誤差。','<b>試算性質</b>：KO、KI、配息、區間報酬、接股股數與損益兩平價等，均為依簡化規則所作的試算，未計手續費、稅負與匯率。實際結果一律以發行機構與計算代理人通知、上手交割及對帳單為準。','<b>使用責任</b>：向客戶說明、推薦或作任何決定之前，請自行核對版單與官方資料。因使用本工具所生的任何決策、客戶溝通或損失，由使用者自行負責，設計者不負任何責任。','<b>個人資料</b>：追蹤清單、投資金額、客戶群組只存在這支手機，不會上傳。請勿輸入客戶全名或身分證字號，建議以代號或暱稱命名。換手機請使用「備份碼」。','<b>服務範圍</b>：本工具為免費提供，不保證即時、不保證不中斷；功能建議僅供參考，不保證採納。','<b>回報</b>：發現數據有疑義，請用「回報數據問題」並附上畫面截圖，會視情況查證更正，但無法保證即時回覆。','<b>著作權</b>：本工具的程式、介面設計與內容，著作權屬設計者王崇禮所有。未經書面同意，不得複製、改作、散布、公開傳輸或作商業使用。'];
+const TERMS=['<b>性質</b>：「FCN 羅盤」是業務同仁自行參考使用的輔助工具，不是公司正式系統、不是對帳單，也不是投資建議或報酬保證。','<b>資料來源與限制</b>：股價與歷史收盤取自公開行情資料，可能有延遲、缺漏或誤差；商品條款由人工依版單建檔，雖已盡力核對，仍可能有輸入或解讀上的誤差。','<b>試算性質</b>：KO、KI、配息、區間報酬、接股股數與損益兩平價等，均為依簡化規則所作的試算，未計手續費、稅負與匯率。實際結果一律以發行機構與計算代理人通知、上手交割及對帳單為準。','<b>使用責任</b>：向客戶說明、推薦或作任何決定之前，請自行核對版單與官方資料。因使用本工具所生的任何決策、客戶溝通或損失，由使用者自行負責，設計者不負任何責任。','<b>個人資料</b>：追蹤清單、投資金額、客戶群組只存在這支手機，不會上傳。為了解使用情形，App 開啟時會匿名回傳一組隨機的裝置代碼、App 版本與開啟時間，不含姓名、帳號，也不含任何合約、金額或客戶資料。請勿輸入客戶全名或身分證字號，建議以代號或暱稱命名。換手機請使用「備份碼」。','<b>服務範圍</b>：本工具為免費提供，不保證即時、不保證不中斷；功能建議僅供參考，不保證採納。','<b>回報</b>：發現數據有疑義，請用「回報數據問題」並附上畫面截圖，會視情況查證更正，但無法保證即時回覆。','<b>著作權</b>：本工具的程式、介面設計與內容，著作權屬設計者王崇禮所有。未經書面同意，不得複製、改作、散布、公開傳輸或作商業使用。'];
 const termsHtml=()=>`<div class="note" style="line-height:1.9;margin-top:0">${TERMS.map((x,i)=>`${i+1}. ${x}`).join('<br>')}</div>`;
 function openT(){$('#sb').innerHTML=`<div class="row"><div class="code" style="font-size:18px">使用說明與免責聲明</div><button class="star" onclick="closeS()">✕</button></div>${termsHtml()}<div class="note">設計：王崇禮 FC　版本 ${VER}</div><button class="btn" onclick="closeS()">關閉</button>`;$('#sheet').classList.add('on')}
-function chkAgree(){if(S.agree!==TV){$('#agt').innerHTML=termsHtml();$('#ag').style.display='block';return}chkNews()}
-function agree(){const first=!S.agree;S.agree=TV;if(first)S.seen=VER;save();$('#ag').style.display='none';chkNews()}
+/* ---------- 匿名使用統計（只記：隨機裝置代碼、版本、時間） ---------- */
+const USE_URL='';
+const DID=(()=>{try{let d=localStorage.getItem('fcnc_did');if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>(b%36).toString(36)).join('')+Date.now().toString(36).slice(-4);localStorage.setItem('fcnc_did',d)}return d}catch(e){return ''}})();
+function usePing(){if(!USE_URL||!DID||S.agree!==TV)return;try{const t=+localStorage.getItem('fcnc_pt')||0;if(Date.now()-t<18e5)return;localStorage.setItem('fcnc_pt',Date.now());fetch(USE_URL+'?a=ping&id='+DID+'&v='+encodeURIComponent(VER),{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')usePing()});
+function vTap(){const n=Date.now();vTap.t=(vTap.t||[]).filter(x=>n-x<3000);vTap.t.push(n);if(vTap.t.length>=5){vTap.t=[];openU()}}
+function uSave(){try{localStorage.setItem('fcnc_uk',$('#uk').value.trim())}catch(e){}openU()}
+function uReset(){try{localStorage.removeItem('fcnc_uk')}catch(e){}openU()}
+function openU(){const hd='<div class="row"><div class="code" style="font-size:18px">使用統計</div><button class="star" onclick="closeS()">✕</button></div>',sh=h=>{$('#sb').innerHTML=hd+h;$('#sheet').classList.add('on')};
+ let k='';try{k=localStorage.getItem('fcnc_uk')||''}catch(e){}
+ if(!USE_URL)return sh('<div class="note">尚未設定統計網址（程式內的 USE_URL 是空的）。</div>');
+ if(!k)return sh('<div class="note">請輸入管理金鑰（只需輸入一次，存在這支手機）。</div><input id="uk" type="password" placeholder="管理金鑰" style="width:100%;padding:8px;margin:6px 0"><button class="btn" onclick="uSave()">確定</button>');
+ sh('<div class="note">讀取中…</div>');
+ fetch(USE_URL+'?a=stats&k='+encodeURIComponent(k)).then(r=>r.json()).then(d=>{if(d.err)return sh('<div class="note">'+(d.err==='key'?'金鑰不正確。':'錯誤：'+esc(d.err))+'</div><button class="btn g2" onclick="uReset()">重新輸入金鑰</button>');
+  const R=(n,x)=>`<tr><td>${n}</td><td>${x.u}</td><td>${x.o}</td></tr>`,mx=Math.max(1,...d.days.map(x=>x.u));
+  sh(`<div class="note" style="margin-top:2px">裝置數不等於人數：同一人換手機、清除瀏覽器資料或用多個瀏覽器，都會算成不同裝置。同一裝置 30 分鐘內重複開啟只算一次。</div>
+  <table class="rt"><tr><th></th><th>不重複裝置</th><th>開啟次數</th></tr>${R('今日',d.t)}${R('近 7 天',d.w)}${R('近 30 天',d.m)}</table>
+  <div class="note">累計出現過的裝置：<b>${d.all}</b>　統計時間 ${esc(d.at)}</div>
+  <h2>近 14 天每日裝置數</h2>${d.days.map(x=>`<div class="row" style="margin:3px 0"><span style="width:46px;font-size:12px">${x.d}</span><div style="flex:1;background:#eee;border-radius:4px;height:14px"><div style="width:${Math.round(x.u/mx*100)}%;height:14px;background:var(--red);border-radius:4px"></div></div><span style="width:30px;text-align:right;font-size:12px">${x.u}</span></div>`).join('')}
+  <h2>近 7 天裝置使用的版本</h2><div class="note">${Object.keys(d.vers).sort().reverse().map(v=>esc(v)+'：'+d.vers[v]+' 台').join('<br>')||'—'}</div>
+  <button class="btn g2" onclick="uReset()">更換管理金鑰</button>`)}).catch(()=>sh('<div class="note">讀取失敗，請確認網路與統計網址。</div>'))}
+function chkAgree(){usePing();if(S.agree!==TV){$('#agt').innerHTML=termsHtml();$('#ag').style.display='block';return}chkNews()}
+function agree(){const first=!S.agree;S.agree=TV;if(first)S.seen=VER;save();usePing();$('#ag').style.display='none';chkNews()}
 function fbc(s,done){const e=document.createElement('textarea');e.value=s;e.style.cssText='position:fixed;opacity:0';document.body.appendChild(e);e.select();try{document.execCommand('copy')}catch(x){}e.remove();done()}
 function copyText(s,m){const done=()=>alert(m||'已複製，請貼到 LINE 傳給設計者，並附上畫面截圖。');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(done,()=>fbc(s,done));else fbc(s,done)}
 function rpt(c){copyText(`【FCN羅盤 數據回報】\n版本：${VER}\n合約：${c||'（未指定）'}\n股價更新：${S.pxd?ltm(S.pxd):'未載入'}\n畫面上看到的數字：\n我認為正確的數字與依據：\n（請附上畫面截圖）`)}
