@@ -527,7 +527,7 @@ function openP(keep){if(S.cg==='all'){return}const sc=keep?$('#sb').scrollTop:0;
 
 /* ---------- 更新公告 ---------- */
 const CHANGELOG=[
- {v:'2026.12.28N',d:'2026/12/28',t:['新增匿名使用統計：App 開啟時只記錄隨機裝置代碼、版本與時間，用來了解使用情形，不含姓名、帳號、合約、金額或客戶資料（詳見「使用說明與免責聲明」第 5 點）']},
+ {v:'2026.12.28N',d:'2026/12/28',q:1,t:['新增匿名使用統計：App 開啟時只記錄隨機裝置代碼、版本與時間，用來了解使用情形，不含姓名、帳號、合約、金額或客戶資料（詳見「使用說明與免責聲明」第 5 點）']},
  {v:'2026.12.14N',d:'2026/12/14',t:['接股試算：已確定接股的合約，新增「實際賣出紀錄」，最多可分三批填入賣出價、賣出日期與股數（股數可不填，會平均分配），並顯示已實現、未實現損益與含配息總損益；賣出紀錄依客戶群組分開保存，也會包含在備份碼內','區間報酬統計：新增「含賣股損益」開關（預設關閉，只看配息）。打開後，已確定接股的合約會把賣股損益一併計入報酬率與年化，已賣出的算已實現、未賣出的以最新股價算未實現','已確定接股的合約，在「接股試算」裡會持續保留在我的合約清單，方便補登賣出價']},
  {v:'2026.12.11N',d:'2026/12/11',c:1,t:['新增 1 檔合約：FCN11512S002（高雄二部）']},
  {v:'2026.12.09N',d:'2026/12/09',c:1,t:['新增 1 檔合約：FCN11512S001（高雄一部、楠梓）']},
@@ -555,7 +555,7 @@ const CHANGELOG=[
  {v:'2026.10.23',d:'2026/10/23',t:['使用說明加入「著作權」條款，並要求同仁重新閱讀同意','新增履約價資料：FCN11509S012／S034／S057']},
  {v:'2026.10.22',d:'2026/10/22',t:['新增：客戶群組、商品庫隱藏與還原、設定檔備份碼（換手機）、接股試算（獨立工具）、區間報酬統計、自行建立合約、回報數據問題']}];
 const newsHtml=n=>`<div style="margin:2px 0 10px"><b>${n.c?'新增合約':'版本 '+n.v}</b>　<span class="tk">${n.d}</span></div><ul style="margin:0;padding-left:20px;line-height:1.85;font-size:14px">${n.t.map(x=>`<li>${x}</li>`).join('')}</ul>`;
-function chkNews(){if(S.agree!==TV||S.seen===VER)return;$('#nwt').innerHTML=newsHtml(CHANGELOG[0]);$('#nw h2').textContent=CHANGELOG[0].c?'新增合約通知':'更新公告';$('#nw').style.display='block'}
+function chkNews(){if(S.agree!==TV||S.seen===VER)return;if(CHANGELOG[0].q){S.seen=VER;save();return}$('#nwt').innerHTML=newsHtml(CHANGELOG[0]);$('#nw h2').textContent=CHANGELOG[0].c?'新增合約通知':'更新公告';$('#nw').style.display='block'}
 function seenNews(){S.seen=VER;save();$('#nw').style.display='none'}
 function openL(){$('#sb').innerHTML=`<div class="row"><div class="code" style="font-size:18px">更新紀錄</div><button class="star" onclick="closeS()">✕</button></div>${CHANGELOG.map(n=>`<div style="margin:12px 0 16px">${newsHtml(n)}</div>`).join('')}<button class="btn" onclick="closeS()">關閉</button>`;$('#sheet').classList.add('on')}
 
