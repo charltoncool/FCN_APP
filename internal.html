@@ -565,7 +565,7 @@ const TERMS=['<b>性質</b>：「FCN 羅盤」是業務同仁自行參考使用�
 const termsHtml=()=>`<div class="note" style="line-height:1.9;margin-top:0">${TERMS.map((x,i)=>`${i+1}. ${x}`).join('<br>')}</div>`;
 function openT(){$('#sb').innerHTML=`<div class="row"><div class="code" style="font-size:18px">使用說明與免責聲明</div><button class="star" onclick="closeS()">✕</button></div>${termsHtml()}<div class="note">設計：王崇禮 FC　版本 ${VER}</div><button class="btn" onclick="closeS()">關閉</button>`;$('#sheet').classList.add('on')}
 /* ---------- 匿名使用統計（只記：隨機裝置代碼、版本、時間） ---------- */
-const USE_URL='';
+const USE_URL='https://script.google.com/macros/s/AKfycbyK4Ku793NpuQOe3i0Nrm6VwIPE5BHLCaQ3jxGONloPnrUoyAVI-VFI2fmX0AoLU4MU-g/exec';
 const DID=(()=>{try{let d=localStorage.getItem('fcnc_did');if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>(b%36).toString(36)).join('')+Date.now().toString(36).slice(-4);localStorage.setItem('fcnc_did',d)}return d}catch(e){return ''}})();
 function usePing(){if(!USE_URL||!DID||S.agree!==TV)return;try{const t=+localStorage.getItem('fcnc_pt')||0;if(Date.now()-t<18e5)return;localStorage.setItem('fcnc_pt',Date.now());fetch(USE_URL+'?a=ping&id='+DID+'&v='+encodeURIComponent(VER),{mode:'no-cors',keepalive:true}).catch(()=>{})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')usePing()});
